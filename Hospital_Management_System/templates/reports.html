@@ -1,0 +1,37 @@
+{% extends "base.html" %}{% block title %}Reports{% endblock %}{% block content %}<div class="page-heading"><div><h1>Reports & Analytics</h1><div class="muted">Monthly payment collection summary.</div></div></div><div class="panel"><div class="panel-title">Monthly Revenue</div><div class="table-responsive"><table class="table"><thead><tr><th>Month</th><th>Total Collection</th></tr></thead><tbody>{% for r in monthly %}<tr><td>{{ r.month }}</td><td>₹{{ '%.2f'|format(r.revenue) }}</td></tr>{% else %}<tr><td colspan="2" class="text-center text-secondary py-4">No payment data available.</td></tr>{% endfor %}</tbody></table></div></div>
+<div class="mt-3 d-flex gap-2">
+  <button class="btn btn-success" onclick="downloadCSV()">⬇ Download Excel</button>
+  <button class="btn btn-danger" onclick="downloadPDF()">⬇ Download PDF</button>
+</div>
+
+<script>
+function downloadCSV() {
+  const rows = document.querySelectorAll(".panel table tr");
+  let csv = [];
+  rows.forEach(row => {
+    const cols = row.querySelectorAll("th, td");
+    csv.push([...cols].map(c =>
+      '"' + c.innerText.replace("₹", "").trim() + '"'
+    ).join(","));
+  });
+  const blob = new Blob([csv.join("\n")], { type: "text/csv" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "monthly_revenue_report.csv";
+  a.click();
+}
+
+function downloadPDF() {
+  const table = document.querySelector(".panel table").outerHTML;
+  const win = window.open("", "", "width=800,height=600");
+  win.document.write(`<html><head><title>Monthly Revenue Report</title>
+    <style>body{font-family:Arial;padding:20px}
+    table{width:100%;border-collapse:collapse}
+    th,td{border:1px solid #333;padding:8px;text-align:left}</style>
+    </head><body><h2>Hospital Management System</h2>
+    <h3>Monthly Revenue Report</h3>${table}</body></html>`);
+  win.document.close();
+  win.print();
+}
+</script>    
+{% endblock %}

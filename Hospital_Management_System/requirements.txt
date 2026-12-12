@@ -1,0 +1,7 @@
+pip install Flask==2.2.5
+pip install Werkzeug==2.2.3
+pip install mysql-connector-python==8.0.33
+
+pip install Flask
+pip install Werkzeug
+pip install mysql-connector-python
